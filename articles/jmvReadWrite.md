@@ -14,10 +14,10 @@ provides a graphical user interface for most helper functions.
 If you find the package useful, please cite it as:
 
 Jentschke S (2026). *jmvReadWrite: Read and Write jamovi Files*. R
-package version 0.4.15.9000,
+package version 0.5.0,
 <https://CRAN.R-project.org/package=jmvReadWrite>.
 
-### Installation
+## Installation
 
 In R, you can either install a stable version of `jmvReadWrite` which is
 available on [CRAN](https://cran.r-project.org/package=jmvReadWrite)
@@ -37,7 +37,7 @@ if (!require(devtools)) install.packages("devtools")
 devtools::install_github("sjentsch/jmvReadWrite")
 ```
 
-### How to use the package?
+## How to use the package?
 
 [**read_omv**](https://sjentsch.github.io/jmvReadWrite/reference/read_omv.html)
 
@@ -70,38 +70,48 @@ fleOMV <- system.file("extdata", "ToothGrowth.omv", package = "jmvReadWrite")
 data <- jmvReadWrite::read_omv(fleOMV)
 # if the "jmv"-package is installed, we can run a test analysis with the data
 if (nzchar(system.file(package = "jmv"))) {
-    jmv::ANOVA(
-        formula = len ~ supp + dose + supp:dose,
-        data = data,
-        effectSize = "omega",
-        modelTest = TRUE,
-        homo = TRUE,
-        norm = TRUE)
-    }
+    result <- jmv::ANOVA(formula = len ~ supp + dose + supp:dose,
+                         data = data,
+                         effectSize = "omega",
+                         modelTest = TRUE,
+                         homo = TRUE,
+                         norm = TRUE)
+    print(result)
+    # print is used in this vignette to enforce a text output, in R jmv::...
+    # can be run directly and the output is shown in the R console
+}
+#> 
+#>  ANOVA
+#> 
+#>  ANOVA - len                                                                            
+#>  ────────────────────────────────────────────────────────────────────────────────────── 
+#>                     Sum of Squares    df    Mean Square    F         p         ω²       
+#>  ────────────────────────────────────────────────────────────────────────────────────── 
+#>    Overall model            2740.1     5         548.02    41.557    < .001             
+#>    supp                      205.4     1         205.35    15.572    < .001    0.0555   
+#>    dose                     2426.4     2        1213.22    92.000    < .001    0.6926   
+#>    supp:dose                 108.3     2          54.16     4.107      .022    0.0236   
+#>    Residuals                 712.1    54          13.19                                 
+#>  ────────────────────────────────────────────────────────────────────────────────────── 
+#> 
+#> 
+#>  ASSUMPTION CHECKS
+#> 
+#>  Homogeneity of Variances Test (Levene's) 
+#>  ──────────────────────────────────────── 
+#>    F        df1    df2    p      
+#>  ──────────────────────────────────────── 
+#>    1.940      5     54    .103   
+#>  ──────────────────────────────────────── 
+#> 
+#> 
+#>  Normality Test (Shapiro-Wilk) 
+#>  ───────────────────────────── 
+#>    Statistic    p      
+#>  ───────────────────────────── 
+#>       0.9850    .669   
+#>  ─────────────────────────────
 ```
-
-## ANOVA
-
-| ANOVA - len   |                |     |             |        |         |        |
-|:--------------|---------------:|----:|------------:|-------:|--------:|--------|
-|               | Sum of Squares |  df | Mean Square |      F |       p | ω²     |
-| Overall model |         2740.1 |   5 |      548.02 | 41.557 | \< .001 |        |
-| supp          |          205.4 |   1 |      205.35 | 15.572 | \< .001 | 0.0555 |
-| dose          |         2426.4 |   2 |     1213.22 | 92.000 | \< .001 | 0.6926 |
-| supp:dose     |          108.3 |   2 |       54.16 |  4.107 |    .022 | 0.0236 |
-| Residuals     |          712.1 |  54 |       13.19 |        |         |        |
-
-### Assumption Checks
-
-| Homogeneity of Variances Test (Levene's) |     |     |      |
-|-----------------------------------------:|----:|----:|-----:|
-|                                        F | df1 | df2 |    p |
-|                                    1.940 |   5 |  54 | .103 |
-
-| Normality Test (Shapiro-Wilk) |      |
-|------------------------------:|-----:|
-|                     Statistic |    p |
-|                        0.9850 | .669 |
 
 Since version 0.2.0,
 [`read_omv`](https://sjentsch.github.io/jmvReadWrite/reference/read_omv.html)
@@ -170,7 +180,7 @@ list.files(".", "Trial.omv")
 #> [1] "Trial.omv"
 file.info("Trial.omv")[, c("size", "isdir", "mode")]
 #>           size isdir mode
-#> Trial.omv 2525 FALSE  644
+#> Trial.omv 2520 FALSE  644
 unlink("Trial.omv")
 ```
 
@@ -225,12 +235,26 @@ with data management tasks that are frequently required:
 - [`arrange_cols_omv`](https://sjentsch.github.io/jmvReadWrite/reference/arrange_cols_omv.html):
   Re-arranges the columns of your data file in a requested order.
 
+- [`calculate_vars_omv`](https://sjentsch.github.io/jmvReadWrite/reference/calculate_vars_omv.html):
+  Takes a block of jamovi functions (e.g., “\[VAR\] = MEAN(x, y, z)”) or
+  SPSS syntax (“RECODE”, “COMPUTE”, “DO IF” … “ELSE IF” … “ELSE” … “END
+  IF”) and converts it into either “Computed” or “Transformed” variables
+  in jamovi.
+
 - [`combine_cols_omv`](https://sjentsch.github.io/jmvReadWrite/reference/combine_cols_omv.html):
   Combines the data from two columns into one. The function assumes that
   the data contained in the two columns are the same. It checks for (and
   thereby ensures) equality and replaces missing values in one column by
   replacing those with values from the second column (if those are not
   missing as well).
+
+- [`compute_omv`](https://sjentsch.github.io/jmvReadWrite/reference/compute_omv.html):
+  Creates a jamovi “Computed” variable from syntax. The syntax can be
+  either jamovi functions (e.g., “\[VAR\] = MEAN(x, y, z)”) or SPSS
+  syntax (which needs to be preceeded by “COMPUTE” and terminated with a
+  “.”). SPSS syntax is converted into jamovi functions (as far as
+  possible), if a conversion is not possible, a “Data” variable is
+  created instead with the values for the SPSS function calculated.
 
 - [`convert_to_omv`](https://sjentsch.github.io/jmvReadWrite/reference/convert_to_omv.html):
   Converts data sets from other file formats into jamovi-format. This
@@ -274,6 +298,11 @@ with data management tasks that are frequently required:
 - [`merge_rows_omv`](https://sjentsch.github.io/jmvReadWrite/reference/merge_rows_omv.html):
   Add cases from several data sets, i.e. the cases / rows in the second,
   etc. data set are added as rows to the first data set.
+
+- [`recode_omv`](https://sjentsch.github.io/jmvReadWrite/reference/recode_omv.html):
+  Creates a jamovi “Transformed” variable from syntax. The syntax
+  (crrSyn) is SPSS syntax (“RECODE …”, terminated with a “.”). The SPSS
+  syntax is converted into jamovi Tranformation (as far as possible).
 
 - [`sort_omv`](https://sjentsch.github.io/jmvReadWrite/reference/sort_omv.html):
   Sort a data set according to one or more variable(s).
